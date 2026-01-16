@@ -511,15 +511,15 @@ function renderRecent() {
 function updateChart() {
   const ctx = document.getElementById('pieChart').getContext('2d');
   
-  // Group by category
+  // Group ALL transactions by category (both income and expense)
   const categoryTotals = {};
-  transactions.filter(t => t.type === 'expense').forEach(t => {
+  transactions.forEach(t => {
     categoryTotals[t.category] = (categoryTotals[t.category] || 0) + t.amount;
   });
   
   const labels = [];
   const data = [];
-  const colors = ['#e67b88', '#79c78a', '#00f0ff', '#ffc107', '#9c27b0', '#ff5722', '#2196f3', '#4caf50'];
+  const colors = ['#e67b88', '#79c78a', '#00f0ff', '#ffc107', '#9c27b0', '#ff5722', '#2196f3', '#4caf50', '#ff6b6b', '#48dbfb', '#1dd1a1', '#feca57'];
   
   Object.keys(categoryTotals).forEach((cat, i) => {
     const catInfo = categories.find(c => c.id === cat);
@@ -528,7 +528,15 @@ function updateChart() {
   });
   
   if (pieChart) pieChart.destroy();
-  if (data.length === 0) return;
+  
+  // Show message if no data
+  if (data.length === 0) {
+    ctx.font = '14px Inter, sans-serif';
+    ctx.fillStyle = '#9aa4ac';
+    ctx.textAlign = 'center';
+    ctx.fillText('No transactions yet', ctx.canvas.width / 2, ctx.canvas.height / 2);
+    return;
+  }
   
   pieChart = new Chart(ctx, {
     type: 'doughnut',
@@ -536,7 +544,13 @@ function updateChart() {
       labels: labels,
       datasets: [{ data: data, backgroundColor: colors.slice(0, data.length) }]
     },
-    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#9aa4ac' } } } }
+    options: { 
+      responsive: true, 
+      plugins: { 
+        legend: { position: 'bottom', labels: { color: '#9aa4ac' } },
+        title: { display: true, text: 'Spending by Category', color: '#9aa4ac' }
+      } 
+    }
   });
 }
 
