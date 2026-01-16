@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Expense Manager</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: url("bg.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-box {
+      width: 420px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 35px;
+      border-radius: 18px;
+      position: relative;
+      box-shadow: 0 0 25px #00ffff;
+      animation: glow 2s infinite alternate;
+      backdrop-filter: blur(8px);
+    }
+
+    @keyframes glow {
+      from {
+        box-shadow: 0 0 15px #00ffff;
+      }
+
+      to {
+        box-shadow: 0 0 35px #00ffff;
+      }
+    }
+
+    .logo {
+      width: 100px;
+      height: 100px;
+      background: white;
+      border-radius: 50%;
+      margin: 0 auto;
+      margin-bottom: 15px;
+      background-image: url("https://cdn-icons-png.flaticon.com/512/2331/2331947.png");
+      background-size: 70%;
+      background-repeat: no-repeat;
+      background-position: center;
+      border: 4px solid #00ffff;
+      box-shadow: 0 0 20px #00ffff;
+    }
+
+    h2 {
+      color: #00ffff;
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 28px;
+      text-shadow: 0 0 10px #00ffff;
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+    }
+
+    .input-group label {
+      color: #ffffff;
+      font-size: 15px;
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      background: #ffffff;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 25px;
+      font-size: 17px;
+      font-weight: 700;
+      background: #00ffff;
+      color: #000;
+      cursor: pointer;
+      box-shadow: 0 0 10px #00ffff;
+      transition: .3s;
+    }
+
+    button:hover {
+      background: #ffffff;
+      box-shadow: 0 0 20px #00ffff;
+    }
+
+    .error {
+      color: #ff5858;
+      font-size: 13px;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .security-warning {
+      background: rgba(255, 88, 88, 0.1);
+      border: 1px solid #ff5858;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 10px 0;
+      color: #ff5858;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .security-warning i {
+      margin-right: 5px;
+    }
+
+    .locked-input {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-box">
+
+    <!-- LOGO -->
+    <div class="logo"></div>
+
+    <h2>Login to Expense Manager</h2>
+
+    <div class="input-group">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="Enter username">
+    </div>
+
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter password">
+    </div>
+
+    <div id="securityWarning" class="security-warning" style="display: none;">
+      <i class="fa-solid fa-shield-exclamation"></i>
+      <span id="warningText"></span>
+    </div>
+
+    <button onclick="login()" id="loginBtn">Login</button>
+
+    <style>
+      .link {
+        text-align: center;
+        margin-top: 15px;
+        color: #fff;
+        font-size: 14px;
+      }
+
+      .link a {
+        color: #00ffff;
+        text-decoration: none;
+        font-weight: bold;
+      }
+
+      .link a:hover {
+        text-decoration: underline;
+      }
+    </style>
+
+    <div class="link">
+      New here? <a href="register.html">Register</a>
+    </div>
+
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    function showSecurityWarning(message, isLocked = false) {
+      const warning = document.getElementById('securityWarning');
+      const warningText = document.getElementById('warningText');
+      const loginBtn = document.getElementById('loginBtn');
+      const inputs = document.querySelectorAll('input');
+      
+      warningText.textContent = message;
+      warning.style.display = 'block';
+      
+      if (isLocked) {
+        loginBtn.textContent = 'Account Locked';
+        loginBtn.disabled = true;
+        loginBtn.style.background = '#ff5858';
+        inputs.forEach(input => input.classList.add('locked-input'));
+      }
+    }
+
+    function hideSecurityWarning() {
+      const warning = document.getElementById('securityWarning');
+      const loginBtn = document.getElementById('loginBtn');
+      const inputs = document.querySelectorAll('input');
+      
+      warning.style.display = 'none';
+      loginBtn.textContent = 'Login';
+      loginBtn.disabled = false;
+      loginBtn.style.background = '#00ffff';
+      inputs.forEach(input => input.classList.remove('locked-input'));
+    }
+
+    async function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!username || !password) {
+        alert("Please enter username and password!");
+        return;
+      }
+
+      hideSecurityWarning();
+
+      try {
+        // Call Backend API - Using config.js API_BASE_URL
+        const API_URL = window.location.hostname === 'localhost' ? 'http://localhost:4000' : window.location.origin;
+        const response = await fetch(`${API_URL}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          // Success
+          localStorage.setItem("loggedInUser", data.user.username);
+          localStorage.setItem("userEmail", data.user.email);
+          window.location.href = "home.html";
+        } else if (response.status === 423) {
+          // Account locked
+          const lockTime = data.lockUntil ? new Date(data.lockUntil).toLocaleTimeString() : 'unknown';
+          showSecurityWarning(`Account locked until ${lockTime}. Check your email for details.`, true);
+          alert(`🔒 ACCOUNT LOCKED!\n\n${data.message}\n\nLock expires at: ${lockTime}\n\nA security alert has been sent to your registered email address.\n\nIf this wasn't you, please contact support immediately!`);
+        } else {
+          // Failed login
+          if (data.attempts >= 5) {
+            showSecurityWarning('Account locked for 30 minutes due to failed attempts.', true);
+            alert(`🚨 ACCOUNT LOCKED!\n\nYour account has been locked for 30 minutes due to 5 failed login attempts.\n\nA security alert has been sent to your email address.`);
+          } else if (data.attempts >= 3) {
+            const remaining = data.remaining || (5 - data.attempts);
+            showSecurityWarning(`Security Alert: ${data.attempts}/5 failed attempts. ${remaining} remaining before lock.`);
+            alert(`🚨 SECURITY WARNING!\n\nFailed attempts: ${data.attempts}/5\n\nRemaining attempts before lock: ${remaining}\n\nA security alert has been sent to your email address.\n\nIf this wasn't you, please contact support!`);
+          } else if (data.attempts) {
+            const remaining = data.remaining || (5 - data.attempts);
+            showSecurityWarning(`Failed attempts: ${data.attempts}/5. ${remaining} remaining.`);
+            alert(`❌ Invalid credentials!\n\nFailed attempts: ${data.attempts}/5\n\nRemaining attempts: ${remaining}\n\nAfter 5 failed attempts, your account will be locked for 30 minutes.`);
+          } else {
+            alert("❌ Invalid Username or Password!");
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Failed to connect to server. Please check your connection.");
+      }
+    }
+
+    // Check for locked account on page load
+    window.onload = function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('locked') === 'true') {
+        showSecurityWarning('Account was locked due to failed login attempts.', false);
+      }
+    }
+  </script>
+
+</body>
+
+</html>

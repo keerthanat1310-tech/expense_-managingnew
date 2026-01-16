@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Group Details | Expense Manager</title>
+    <script>
+        if (!localStorage.getItem('loggedInUser')) {
+            window.location.href = 'login .html';
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #070708;
+            --panel: #0f1112;
+            --muted: #9aa4ac;
+            --accent: #0b74d1;
+            --card: #0f1416;
+            --hover: rgba(255, 255, 255, 0.05);
+            --spend: #e67b88;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+            color: #e7eef6;
+            background: linear-gradient(180deg, #060607, #0b0c0d);
+        }
+
+        .wrap {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            padding: 15px 20px;
+            background: var(--panel);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .header-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .header-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .header-actions {
+            color: var(--accent);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* Summary Card */
+        .summary-card {
+            margin: 20px;
+            padding: 20px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            text-align: center;
+        }
+
+        .total-label {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        .total-amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* List */
+        .tx-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 20px 80px 20px;
+        }
+
+        .tx-item {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .tx-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .tx-info {
+            flex: 1;
+        }
+
+        .tx-desc {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .tx-meta {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .tx-amount {
+            font-weight: 700;
+            color: #00f0ff;
+        }
+
+        /* FAB */
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #00f0ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: #000;
+            box-shadow: 0 4px 15px rgba(0, 240, 255, 0.3);
+            cursor: pointer;
+            transition: transform 0.2s;
+            z-index: 20;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            align-items: center;
+            justify-content: center;
+            z-index: 120;
+        }
+
+        .modal {
+            width: 90%;
+            max-width: 400px;
+            background: linear-gradient(180deg, #0b1114, #061015);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h3 {
+            margin: 0 0 15px 0;
+        }
+
+        .modal input,
+        .modal select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            background: rgba(255, 255, 255, 0.02);
+            color: #e7eef6;
+            margin-bottom: 12px;
+            box-sizing: border-box;
+        }
+
+        .modal .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn.cancel {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--muted);
+        }
+
+        .btn.save {
+            background: #00f0ff;
+            color: #000;
+        }
+
+        /* Category Grid */
+        .cat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .cat-item {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .cat-item.selected {
+            border-color: #00f0ff;
+            background: rgba(0, 240, 255, 0.1);
+        }
+
+        .cat-emoji {
+            font-size: 1.5rem;
+            display: block;
+        }
+
+        .cat-name {
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--muted);
+            margin-top: 50px;
+        }
+
+        /* Members Section */
+        .members-section {
+            margin: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .members-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .members-title {
+            font-size: 0.9rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .add-member-btn {
+            background: none;
+            border: none;
+            color: #00f0ff;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 5px 10px;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .member-item:last-child {
+            border-bottom: none;
+        }
+
+        .member-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(0, 240, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: #00f0ff;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .member-email {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .remove-member-btn {
+            background: none;
+            border: none;
+            color: #e67b88;
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 5px;
+        }
+
+        /* Split Summary Section */
+        .split-section {
+            margin: 0 20px 20px 20px;
+            padding: 15px;
+            background: linear-gradient(180deg, rgba(0, 240, 255, 0.05), rgba(0, 240, 255, 0.02));
+            border-radius: 12px;
+            border: 1px solid rgba(0, 240, 255, 0.1);
+        }
+
+        .split-title {
+            font-size: 0.9rem;
+            color: #00f0ff;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .split-per-person {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .split-per-person span {
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .balance-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .balance-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .balance-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .balance-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .balance-paid {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+
+        .balance-owes {
+            background: rgba(230, 123, 136, 0.2);
+            color: #e67b88;
+        }
+
+        .balance-settled {
+            background: rgba(158, 158, 158, 0.2);
+            color: #9e9e9e;
+        }
+
+        .balance-amount {
+            font-weight: 600;
+        }
+
+        .balance-amount.positive {
+            color: #4caf50;
+        }
+
+        .balance-amount.negative {
+            color: #e67b88;
+        }
+
+        .balance-amount.zero {
+            color: #9e9e9e;
+        }
+
+        .settlement-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .settlement-title {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .settlement-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            justify-content: space-between;
+        }
+
+        .settlement-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settlement-arrow {
+            color: #00f0ff;
+        }
+
+        .remind-btn {
+            background: rgba(255, 193, 7, 0.2);
+            border: none;
+            color: #ffc107;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .remind-btn:hover {
+            background: rgba(255, 193, 7, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrap">
+        <!-- Header -->
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='group.html'">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div class="header-info">
+                <h2 id="groupName">Loading...</h2>
+                <div class="header-sub" id="groupMeta">Group Details</div>
+            </div>
+            <div class="header-actions">
+                <i class="fa-solid fa-gear"></i>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-card">
+            <div class="total-label">Total Group Expenses</div>
+            <div class="total-amount" id="totalSpend">₹0</div>
+        </div>
+
+        <!-- Members Section -->
+        <div class="members-section">
+            <div class="members-header">
+                <div class="members-title">👥 MEMBERS</div>
+                <button class="add-member-btn" onclick="openAddMemberModal()">
+                    <i class="fa-solid fa-user-plus"></i> Add
+                </button>
+            </div>
+            <div id="membersList">
+                <!-- JS -->
+            </div>
+        </div>
+
+        <!-- Split Summary Section -->
+        <div class="split-section" id="splitSection" style="display: none;">
+            <div class="split-title">
+                <i class="fa-solid fa-calculator"></i> EXPENSE SPLIT
+            </div>
+            <div class="split-per-person" id="perPersonAmount">
+                ₹0 <span>per person</span>
+            </div>
+            <div id="balancesList">
+                <!-- JS -->
+            </div>
+            <div class="settlement-section" id="settlementSection">
+                <div class="settlement-title">💸 To settle up:</div>
+                <div id="settlementsList">
+                    <!-- JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction List -->
+        <div class="tx-list" id="txList">
+            <!-- JS -->
+        </div>
+    </div>
+
+    <!-- FAB -->
+    <div class="fab" onclick="openModal()">
+        <i class="fa-solid fa-plus"></i>
+    </div>
+
+    <!-- Modal for Adding Expense -->
+    <div id="backdrop" class="modal-backdrop">
+        <div class="modal">
+            <h3>Add Expense</h3>
+
+            <input id="amountInput" type="number" placeholder="Amount (₹)" />
+
+            <div class="cat-grid" id="catGrid"></div>
+
+            <input id="descInput" type="text" placeholder="Description (e.g. Dinner)" />
+            
+            <label style="font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; display: block;">Paid By:</label>
+            <select id="paidBySelect" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.04); background: rgba(255, 255, 255, 0.02); color: #e7eef6; margin-bottom: 12px;">
+                <option value="">Select who paid</option>
+            </select>
+
+            <div class="actions">
+                <button class="btn cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn save" onclick="saveTx()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Adding Member -->
+    <div id="memberBackdrop" class="modal-backdrop">
+        <div class="modal">
+            <h3>Add Member</h3>
+            <input id="memberNameInput" type="text" placeholder="Member Name" />
+            <input id="memberEmailInput" type="email" placeholder="Email (optional)" />
+            <div class="actions">
+                <button class="btn cancel" onclick="closeMemberModal()">Cancel</button>
+                <button class="btn save" onclick="saveMember()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get Group ID
+        const urlParams = new URLSearchParams(window.location.search);
+        const groupId = urlParams.get('id');
+
+        if (!groupId) {
+            alert('No Group ID found!');
+            window.location.href = 'group.html';
+        }
+
+        // Data Storage Keys
+        let selectedCategory = 'food';
+        let transactions = [];
+        let currentGroup = null;
+
+        async function init() {
+            await loadGroupDetails();
+            await loadTransactions();
+            renderCategories();
+        }
+
+        const API_URL = window.location.hostname === 'localhost' ? 'http://localhost:4000' : window.location.origin;
+
+        async function loadGroupDetails() {
+            try {
+                const res = await fetch(`${API_URL}/api/groups/${groupId}`);
+                if (res.ok) {
+                    currentGroup = await res.json();
+                    document.getElementById('groupName').textContent = currentGroup.name;
+                    const memberCount = currentGroup.members ? currentGroup.members.length : 0;
+                    document.getElementById('groupMeta').textContent = `${memberCount} members`;
+                    renderMembers();
+                }
+            } catch (e) { 
+                console.error(e); 
+                document.getElementById('groupName').textContent = "Group Details";
+            }
+        }
+
+        function renderMembers() {
+            const list = document.getElementById('membersList');
+            if (!currentGroup || !currentGroup.members || currentGroup.members.length === 0) {
+                list.innerHTML = '<div style="text-align: center; color: var(--muted); padding: 10px; font-size: 0.85rem;">No members yet. Add members to split expenses.</div>';
+                return;
+            }
+
+            list.innerHTML = '';
+            currentGroup.members.forEach(member => {
+                const item = document.createElement('div');
+                item.className = 'member-item';
+                
+                const displayName = member.name || member.email || 'Unknown';
+                const initial = displayName.charAt(0).toUpperCase();
+                
+                item.innerHTML = `
+                    <div class="member-avatar">${initial}</div>
+                    <div class="member-info">
+                        <div class="member-name">${displayName}</div>
+                        ${member.email ? `<div class="member-email">${member.email}</div>` : ''}
+                    </div>
+                    <button class="remove-member-btn" onclick="removeMember('${member.email || member.name}')">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        async function loadTransactions() {
+            try {
+                const res = await fetch(`${API_URL}/api/groups/${groupId}/expenses`);
+                if (res.ok) {
+                    transactions = await res.json();
+                    renderTransactions();
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        // Categories
+        const categories = [
+            { id: 'rent', name: 'Rent', emoji: '🏠' },
+            { id: 'electricity', name: 'Electricity', emoji: '💡' },
+            { id: 'water', name: 'Water Bill', emoji: '💧' },
+            { id: 'groceries', name: 'Groceries', emoji: '🛒' },
+            { id: 'food', name: 'Food', emoji: '🍔' },
+            { id: 'household', name: 'Household', emoji: '🧹' },
+            { id: 'others', name: 'Others', emoji: '📦' },
+        ];
+
+        function renderCategories() {
+            const grid = document.getElementById('catGrid');
+            grid.innerHTML = '';
+            categories.forEach(cat => {
+                const el = document.createElement('div');
+                el.className = `cat-item ${cat.id === selectedCategory ? 'selected' : ''}`;
+                el.innerHTML = `<span class="cat-emoji">${cat.emoji}</span><span class="cat-name">${cat.name}</span>`;
+                el.onclick = () => {
+                    selectedCategory = cat.id;
+                    renderCategories();
+                };
+                grid.appendChild(el);
+            });
+        }
+
+        function renderTransactions() {
+            const list = document.getElementById('txList');
+            const totalEl = document.getElementById('totalSpend');
+
+            // Calculate total
+            const total = transactions.reduce((sum, t) => sum + Number(t.amount), 0);
+            totalEl.textContent = '₹' + total.toLocaleString();
+
+            list.innerHTML = '';
+            if (transactions.length === 0) {
+                list.innerHTML = '<div class="empty-state">No expenses yet.<br>Tap + to add one.</div>';
+                document.getElementById('splitSection').style.display = 'none';
+                return;
+            }
+
+            transactions.forEach(tx => {
+                const item = document.createElement('div');
+                item.className = 'tx-item';
+
+                const cat = categories.find(c => c.id === tx.category) || { emoji: '❓' };
+                const memberCount = currentGroup?.members?.length || 1;
+                const splitAmount = (Number(tx.amount) / memberCount).toFixed(2);
+
+                item.innerHTML = `
+                    <div class="tx-avatar">${cat.emoji}</div>
+                    <div class="tx-info">
+                        <div class="tx-desc">${tx.description || cat.name}</div>
+                        <div class="tx-meta">${tx.paidBy} paid • ₹${splitAmount}/person • ${new Date(tx.date).toLocaleDateString()}</div>
+                    </div>
+                    <div class="tx-amount">₹${Number(tx.amount).toLocaleString()}</div>
+                `;
+                list.appendChild(item);
+            });
+
+            // Calculate and show splits
+            calculateSplits();
+        }
+
+        function calculateSplits() {
+            const splitSection = document.getElementById('splitSection');
+            const perPersonEl = document.getElementById('perPersonAmount');
+            const balancesList = document.getElementById('balancesList');
+            const settlementsList = document.getElementById('settlementsList');
+
+            if (!currentGroup || !currentGroup.members || currentGroup.members.length === 0) {
+                splitSection.style.display = 'none';
+                return;
+            }
+
+            const members = currentGroup.members;
+            const memberCount = members.length;
+            const total = transactions.reduce((sum, t) => sum + Number(t.amount), 0);
+            const perPerson = total / memberCount;
+
+            // Show split section
+            splitSection.style.display = 'block';
+            perPersonEl.innerHTML = `₹${perPerson.toFixed(2)} <span>per person</span>`;
+
+            // Calculate how much each person paid
+            const paidByMember = {};
+            members.forEach(m => {
+                const name = m.name || m.email;
+                paidByMember[name] = 0;
+            });
+
+            transactions.forEach(tx => {
+                const payer = tx.paidBy;
+                // Check if payer is a member (case insensitive match)
+                const matchedMember = members.find(m => 
+                    (m.name && m.name.toLowerCase() === payer.toLowerCase()) ||
+                    (m.email && m.email.toLowerCase() === payer.toLowerCase())
+                );
+                if (matchedMember) {
+                    const name = matchedMember.name || matchedMember.email;
+                    paidByMember[name] = (paidByMember[name] || 0) + Number(tx.amount);
+                } else {
+                    // If payer not in members, add them temporarily
+                    paidByMember[payer] = (paidByMember[payer] || 0) + Number(tx.amount);
+                }
+            });
+
+            // Calculate balances (positive = gets money back, negative = owes money)
+            const balances = {};
+            Object.keys(paidByMember).forEach(name => {
+                balances[name] = paidByMember[name] - perPerson;
+            });
+
+            // Render balances
+            balancesList.innerHTML = '';
+            Object.keys(balances).forEach(name => {
+                const balance = balances[name];
+                const item = document.createElement('div');
+                item.className = 'balance-item';
+                
+                const initial = name.charAt(0).toUpperCase();
+                let avatarClass = 'balance-settled';
+                let amountClass = 'zero';
+                let amountText = 'Settled';
+                
+                if (balance > 0.01) {
+                    avatarClass = 'balance-paid';
+                    amountClass = 'positive';
+                    amountText = `+₹${balance.toFixed(2)}`;
+                } else if (balance < -0.01) {
+                    avatarClass = 'balance-owes';
+                    amountClass = 'negative';
+                    amountText = `-₹${Math.abs(balance).toFixed(2)}`;
+                }
+
+                item.innerHTML = `
+                    <div class="balance-name">
+                        <div class="balance-avatar ${avatarClass}">${initial}</div>
+                        <span>${name}</span>
+                    </div>
+                    <span class="balance-amount ${amountClass}">${amountText}</span>
+                `;
+                balancesList.appendChild(item);
+            });
+
+            // Calculate settlements (who pays whom)
+            const settlements = calculateSettlements(balances);
+            
+            if (settlements.length === 0) {
+                document.getElementById('settlementSection').style.display = 'none';
+            } else {
+                document.getElementById('settlementSection').style.display = 'block';
+                settlementsList.innerHTML = '';
+                settlements.forEach(s => {
+                    const item = document.createElement('div');
+                    item.className = 'settlement-item';
+                    item.innerHTML = `
+                        <div class="settlement-info">
+                            <span>${s.from}</span>
+                            <span class="settlement-arrow">→ ₹${s.amount.toFixed(0)} →</span>
+                            <span>${s.to}</span>
+                        </div>
+                        <button class="remind-btn" onclick="sendReminder('${s.from}', '${s.to}', ${s.amount.toFixed(0)})">
+                            📧 Remind
+                        </button>
+                    `;
+                    settlementsList.appendChild(item);
+                });
+            }
+        }
+
+        async function sendReminder(from, to, amount) {
+            // Find the email of the person who owes
+            const member = currentGroup.members.find(m => 
+                (m.name && m.name.toLowerCase() === from.toLowerCase()) ||
+                (m.email && m.email.toLowerCase() === from.toLowerCase())
+            );
+            
+            if (!member || !member.email) {
+                alert('Cannot send reminder: No email found for ' + from);
+                return;
+            }
+            
+            const currentUser = localStorage.getItem('loggedInUser');
+            
+            try {
+                const res = await fetch(`${API_URL}/api/send-reminder`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        toEmail: member.email,
+                        fromName: currentUser,
+                        amount: amount,
+                        groupName: currentGroup.name
+                    })
+                });
+                
+                if (res.ok) {
+                    alert('✅ Reminder sent to ' + from + '!');
+                } else {
+                    alert('Failed to send reminder');
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Network error');
+            }
+        }
+
+        function calculateSettlements(balances) {
+            const settlements = [];
+            const debtors = []; // People who owe money (negative balance)
+            const creditors = []; // People who should get money back (positive balance)
+
+            Object.keys(balances).forEach(name => {
+                if (balances[name] < -0.01) {
+                    debtors.push({ name, amount: Math.abs(balances[name]) });
+                } else if (balances[name] > 0.01) {
+                    creditors.push({ name, amount: balances[name] });
+                }
+            });
+
+            // Sort by amount (largest first)
+            debtors.sort((a, b) => b.amount - a.amount);
+            creditors.sort((a, b) => b.amount - a.amount);
+
+            // Match debtors with creditors
+            let i = 0, j = 0;
+            while (i < debtors.length && j < creditors.length) {
+                const debtor = debtors[i];
+                const creditor = creditors[j];
+                const amount = Math.min(debtor.amount, creditor.amount);
+
+                if (amount > 0.01) {
+                    settlements.push({
+                        from: debtor.name,
+                        to: creditor.name,
+                        amount: amount
+                    });
+                }
+
+                debtor.amount -= amount;
+                creditor.amount -= amount;
+
+                if (debtor.amount < 0.01) i++;
+                if (creditor.amount < 0.01) j++;
+            }
+
+            return settlements;
+        }
+
+        // Modal Logic - Expense
+        const backdrop = document.getElementById('backdrop');
+
+        function openModal() {
+            backdrop.style.display = 'flex';
+            document.getElementById('amountInput').value = '';
+            document.getElementById('descInput').value = '';
+            
+            // Populate paid by dropdown with members
+            const select = document.getElementById('paidBySelect');
+            select.innerHTML = '<option value="">Select who paid</option>';
+            if (currentGroup && currentGroup.members) {
+                currentGroup.members.forEach(m => {
+                    const name = m.name || m.email;
+                    const option = document.createElement('option');
+                    option.value = name;
+                    option.textContent = name;
+                    select.appendChild(option);
+                });
+            }
+            
+            document.getElementById('amountInput').focus();
+        }
+
+        function closeModal() {
+            backdrop.style.display = 'none';
+        }
+
+        async function saveTx() {
+            const amount = document.getElementById('amountInput').value;
+            const desc = document.getElementById('descInput').value;
+            const paidBy = document.getElementById('paidBySelect').value;
+
+            if (!amount) {
+                alert('Please enter an amount');
+                return;
+            }
+            if (!paidBy) {
+                alert('Please select who paid');
+                return;
+            }
+
+            const newTx = {
+                groupId: groupId,
+                amount: Number(amount),
+                category: selectedCategory,
+                description: desc,
+                paidBy: paidBy,
+                date: new Date().toISOString()
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/api/groups/expense/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newTx)
+                });
+                if (res.ok) {
+                    closeModal();
+                    loadTransactions();
+                } else {
+                    alert('Error saving expense');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        // Modal Logic - Member
+        const memberBackdrop = document.getElementById('memberBackdrop');
+
+        function openAddMemberModal() {
+            memberBackdrop.style.display = 'flex';
+            document.getElementById('memberNameInput').value = '';
+            document.getElementById('memberEmailInput').value = '';
+            document.getElementById('memberNameInput').focus();
+        }
+
+        function closeMemberModal() {
+            memberBackdrop.style.display = 'none';
+        }
+
+        async function saveMember() {
+            const name = document.getElementById('memberNameInput').value.trim();
+            const email = document.getElementById('memberEmailInput').value.trim();
+
+            if (!name && !email) {
+                alert('Please enter a name or email');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/groups/${groupId}/members/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email })
+                });
+                
+                if (res.ok) {
+                    closeMemberModal();
+                    loadGroupDetails();
+                } else {
+                    alert('Error adding member');
+                }
+            } catch (e) { 
+                console.error(e);
+                alert('Network error');
+            }
+        }
+
+        async function removeMember(identifier) {
+            if (!confirm('Remove this member?')) return;
+
+            try {
+                const res = await fetch(`${API_URL}/api/groups/${groupId}/members/remove`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: identifier })
+                });
+                
+                if (res.ok) {
+                    loadGroupDetails();
+                } else {
+                    alert('Error removing member');
+                }
+            } catch (e) { 
+                console.error(e);
+                alert('Network error');
+            }
+        }
+
+        // Close on outside click
+        window.onclick = function (event) {
+            if (event.target == backdrop) closeModal();
+            if (event.target == memberBackdrop) closeMemberModal();
+        }
+
+        init();
+
+    </script>
+</body>
+
+</html>

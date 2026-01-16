@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Manager - New Website</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            text-align: center;
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        .status {
+            background: #f0f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        .status-label {
+            font-weight: 600;
+            color: #333;
+        }
+        .status-value {
+            color: #667eea;
+            font-weight: 600;
+        }
+        .status-value.success {
+            color: #10b981;
+        }
+        .status-value.pending {
+            color: #f59e0b;
+        }
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-secondary {
+            background: #10b981;
+            color: white;
+        }
+        .btn-info {
+            background: #3b82f6;
+            color: white;
+        }
+        .info-box {
+            background: #fef3c7;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #f59e0b;
+            text-align: left;
+        }
+        .info-box h3 {
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+        .info-box ol {
+            margin-left: 20px;
+            color: #78350f;
+        }
+        .info-box li {
+            margin: 5px 0;
+        }
+        #serverStatus {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #f59e0b;
+            margin-right: 5px;
+            animation: pulse 2s infinite;
+        }
+        #serverStatus.online {
+            background: #10b981;
+        }
+        #serverStatus.offline {
+            background: #ef4444;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎉 Expense Manager</h1>
+        <p class="subtitle">New Website - Ready to Launch!</p>
+        
+        <div class="status">
+            <div class="status-item">
+                <span class="status-label">Server Status:</span>
+                <span class="status-value" id="serverStatusText">
+                    <span id="serverStatus"></span>Checking...
+                </span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Database:</span>
+                <span class="status-value success">MongoDB Atlas Connected</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Backend URL:</span>
+                <span class="status-value" id="backendUrl">Loading...</span>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>📋 Quick Start:</h3>
+            <ol>
+                <li>Make sure server is running: <code>npm start</code></li>
+                <li>Click "Register" to create your first account</li>
+                <li>Check MongoDB Atlas to see your data appear!</li>
+            </ol>
+        </div>
+
+        <div class="buttons">
+            <a href="register.html" class="btn btn-primary">📝 Register</a>
+            <a href="login.html" class="btn btn-secondary">🔐 Login</a>
+            <button onclick="testServer()" class="btn btn-info">🔍 Test Server</button>
+        </div>
+
+        <p style="margin-top: 30px; color: #666; font-size: 0.9rem;">
+            Your MongoDB Cluster: <strong>cluster0.zryhnmv.mongodb.net</strong>
+        </p>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        const API_URL = window.location.hostname === 'localhost' ? 'http://localhost:4000' : window.location.origin;
+        document.getElementById('backendUrl').textContent = API_URL;
+
+        async function checkServer() {
+            const statusDot = document.getElementById('serverStatus');
+            const statusText = document.getElementById('serverStatusText');
+            
+            try {
+                const response = await fetch(`${API_URL}/api/health`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    statusDot.className = 'online';
+                    statusText.innerHTML = '<span id="serverStatus" class="online"></span>Online ✅';
+                } else {
+                    throw new Error('Server error');
+                }
+            } catch (error) {
+                statusDot.className = 'offline';
+                statusText.innerHTML = '<span id="serverStatus" class="offline"></span>Offline ❌';
+            }
+        }
+
+        async function testServer() {
+            try {
+                const response = await fetch(`${API_URL}/api/health`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert(`✅ Server is running!\n\nStatus: ${data.status}\nServer: ${data.server}\nPort: ${data.port}\nTime: ${new Date(data.timestamp).toLocaleString()}`);
+                } else {
+                    alert('❌ Server responded with an error');
+                }
+            } catch (error) {
+                alert('❌ Cannot connect to server!\n\nMake sure the server is running:\ncd new-website\nnpm start');
+            }
+        }
+
+        // Check server status on load
+        checkServer();
+        // Check every 5 seconds
+        setInterval(checkServer, 5000);
+    </script>
+</body>
+</html>

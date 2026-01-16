@@ -1,0 +1,21 @@
+{
+  "name": "expense-manager-new",
+  "version": "2.0.0",
+  "description": "New Expense Manager Website",
+  "main": "server-new.js",
+  "scripts": {
+    "start": "node server-new.js",
+    "dev": "nodemon server-new.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "body-parser": "^2.2.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "mongoose": "^9.0.2",
+    "nodemailer": "^6.10.1"
+  }
+}
